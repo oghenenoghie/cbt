@@ -10,6 +10,7 @@ from app.attempts.student import router as attempts_student_router
 from app.auth.dependencies import CSRF_HEADER
 from app.auth.router import router as auth_router
 from app.core.config import get_settings
+from app.core.headers import SecurityHeadersMiddleware
 from app.db.session import SessionLocal
 from app.documents.router import router as documents_router
 from app.exams.router import router as exams_router
@@ -51,8 +52,19 @@ async def lifespan(_app: FastAPI):
         stop.set()
 
 
+# The interactive docs describe every route, so outside development they are off unless
+# API_DOCS_ENABLED=true.
+docs_enabled = (
+    settings.api_docs_enabled
+    if settings.api_docs_enabled is not None
+    else settings.environment in ("development", "test")
+)
+
 app = FastAPI(
     lifespan=lifespan,
+    docs_url="/docs" if docs_enabled else None,
+    redoc_url="/redoc" if docs_enabled else None,
+    openapi_url="/openapi.json" if docs_enabled else None,
     title=settings.app_name,
     version=settings.app_version,
     description=(
@@ -61,6 +73,7 @@ app = FastAPI(
     ),
 )
 
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

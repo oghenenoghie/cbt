@@ -190,6 +190,9 @@ class LoginThrottle(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    # For a per-address row, the hash of the identifier alone, so an admin's unblock can find
+    # every address's row for that account. Null on the any-address row (its key_hash is that).
+    identifier_hash: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     failure_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     window_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     blocked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

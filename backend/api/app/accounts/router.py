@@ -23,7 +23,7 @@ from app.accounts.schemas import (
 )
 from app.auth.dependencies import require_school_role
 from app.auth.sessions import SessionPrincipal, revoke_sessions_of
-from app.auth.throttle import clear_failures, throttle_key
+from app.auth.throttle import clear_identifier, throttle_key
 from app.core.audit import record_audit
 from app.core.passwords import (
     PasswordPolicyError,
@@ -290,7 +290,7 @@ def reset_password(
     user.password_hash = hash_password(body.new_password)
     keep = principal.session_id if user.id == principal.user_id else None
     ended = revoke_sessions_of(db, user_id=user.id, keep_session_id=keep)
-    clear_failures(db, throttle_key("user", code, user.username))
+    clear_identifier(db, throttle_key("user", code, user.username))
     _audit(db, principal, request, "user.password_reset", user, {"sessions_ended": ended})
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -305,7 +305,7 @@ def unblock(
 ) -> Response:
     """Lift a block caused by repeated failed sign-ins, for example on exam day."""
     user = _get_user(db, principal, user_id)
-    clear_failures(db, throttle_key("user", _school_code(db, principal), user.username))
+    clear_identifier(db, throttle_key("user", _school_code(db, principal), user.username))
     _audit(db, principal, request, "user.unblocked", user)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     app_name: str = "Intelligent CBT API"
     app_version: str = "0.1.0"
     environment: str = "development"
+    # Interactive API docs (/docs, /redoc, /openapi.json). Off by default outside development.
+    api_docs_enabled: bool | None = None
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:3001"]
     database_url: str = "sqlite:///./cbt.db"
@@ -24,6 +26,13 @@ class Settings(BaseSettings):
     # for the rest of the window.
     login_max_failures: int = 5
     login_throttle_window_minutes: int = 15
+    # The same identifier is also blocked for everyone after this many failures from all
+    # addresses together, which stops guessing spread over many addresses. It is much higher than
+    # login_max_failures so that one address can't lock a real user out of their own account.
+    login_max_failures_any_address: int = 40
+    # How many reverse proxies (for example the web server) sit in front of the API and append
+    # to X-Forwarded-For. 0 means the connecting address is used and the header is ignored.
+    trusted_proxy_count: int = 0
 
     # Integrations (ADR 0008): requests each integration may make per minute, across all its keys.
     integration_rate_limit_per_minute: int = 120

@@ -26,7 +26,7 @@ from app.auth.sessions import (
     revoke_sessions_of,
     start_session,
 )
-from app.auth.throttle import clear_failures, is_blocked, record_failure, throttle_key
+from app.auth.throttle import blocked_any, clear_all, record_failures, throttle_keys
 from app.core.audit import record_audit
 from app.core.config import get_settings
 from app.core.passwords import (
@@ -135,11 +135,11 @@ def login(
     """Sign a school user in with school code, username and password."""
     school_code = normalize_school_code(body.school_code)
     username = normalize_username(body.username)
-    key = throttle_key("user", school_code, username)
+    keys = throttle_keys(request, "user", school_code, username)
     tenant = db.scalar(select(Tenant).where(Tenant.slug == school_code))
     tenant_id = tenant.id if tenant else None
 
-    if is_blocked(db, key):
+    if blocked_any(db, keys):
         record_audit(
             db,
             tenant_id=tenant_id,
@@ -168,7 +168,7 @@ def login(
             reason = "wrong_password"
         else:
             reason = "account_or_school_inactive"
-        record_failure(db, key)
+        record_failures(db, keys)
         record_audit(
             db,
             tenant_id=tenant_id,
@@ -185,7 +185,7 @@ def login(
 
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
-    clear_failures(db, key)
+    clear_all(db, keys)
     _end_previous_session(request, db)
     token, session = start_session(db, user=user)
     record_audit(
@@ -212,9 +212,9 @@ def platform_admin_login(
 ) -> SessionInfo:
     """Sign a platform administrator in with email and password."""
     email = normalize_email(body.email)
-    key = throttle_key("platform_admin", email)
+    keys = throttle_keys(request, "platform_admin", email)
 
-    if is_blocked(db, key):
+    if blocked_any(db, keys):
         record_audit(
             db,
             tenant_id=None,
@@ -231,7 +231,7 @@ def platform_admin_login(
     password_ok = _verify(body.password, admin.password_hash if admin else None)
 
     if not password_ok or admin.status != "active":
-        record_failure(db, key)
+        record_failures(db, keys)
         record_audit(
             db,
             tenant_id=None,
@@ -248,7 +248,7 @@ def platform_admin_login(
 
     if needs_rehash(admin.password_hash):
         admin.password_hash = hash_password(body.password)
-    clear_failures(db, key)
+    clear_all(db, keys)
     _end_previous_session(request, db)
     token, session = start_session(db, admin=admin)
     record_audit(
