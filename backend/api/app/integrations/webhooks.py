@@ -22,6 +22,7 @@ import hashlib
 import hmac
 import ipaddress
 import logging
+import re
 import socket
 import threading
 import time
@@ -77,6 +78,9 @@ def resolve(host: str, port: int) -> list[str]:
 # --- Addresses -----------------------------------------------------------------------------------
 
 
+_NUMERIC_HOST = re.compile(r"(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*")
+
+
 def _public(address: str) -> bool:
     ip = ipaddress.ip_address(address)
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
@@ -109,6 +113,10 @@ def url_problem(url: str, allow_private: bool | None = None) -> str | None:
     try:
         literal = ipaddress.ip_address(host)
     except ValueError:
+        # Shorthand such as 127.1, 2130706433 or 0x7f000001 is not an IP literal to Python but
+        # is to the resolver, so a host made only of digits, dots and hex is refused.
+        if _NUMERIC_HOST.fullmatch(host):
+            return "Use a host name or a full IP address, not a shortened number."
         return None
     if not _public(str(literal)):
         return "The address must be on the public internet, not a local network."

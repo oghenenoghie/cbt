@@ -26,9 +26,17 @@ COOKIE = "cbt_session"
 SCHOOL_LOGIN_FAILED = {"detail": "Invalid school code, username or password."}
 
 
-def login(client: TestClient, school: Tenant, username: str, password: str = TEST_PASSWORD):
+def login(
+    client: TestClient,
+    school: Tenant,
+    username: str,
+    password: str = TEST_PASSWORD,
+    headers: dict[str, str] | None = None,
+):
     return client.post(
-        LOGIN, json={"school_code": school.slug, "username": username, "password": password}
+        LOGIN,
+        json={"school_code": school.slug, "username": username, "password": password},
+        headers=headers,
     )
 
 
@@ -231,13 +239,49 @@ def test_the_block_ends_with_the_window(client: TestClient, db: Session, teacher
     for _ in range(5):
         login(client, school, "ada.obi", "wrong")
     db.expire_all()
-    throttle = db.scalars(select(LoginThrottle)).one()
-    assert "ada.obi" not in throttle.key_hash  # only a hash is stored
-    throttle.blocked_until = utc_now() - timedelta(seconds=1)
-    throttle.window_started_at = utc_now() - timedelta(minutes=16)
+    throttles = db.scalars(select(LoginThrottle)).all()
+    assert len(throttles) == 2  # this address, and all addresses together
+    for throttle in throttles:
+        assert "ada.obi" not in throttle.key_hash  # only a hash is stored
+        throttle.blocked_until = utc_now() - timedelta(seconds=1)
+        throttle.window_started_at = utc_now() - timedelta(minutes=16)
     db.commit()
 
     assert login(client, school, "ada.obi").status_code == 200
+
+
+def test_another_address_cannot_block_the_real_user(client: TestClient, teacher) -> None:
+    """Someone who only knows the school code and username blocks their own address."""
+    school, _ = teacher
+    from app.core.config import get_settings
+
+    get_settings().trusted_proxy_count = 1
+    try:
+        for _ in range(6):
+            login(client, school, "ada.obi", "wrong", headers={"X-Forwarded-For": "198.51.100.7"})
+        attacker = login(client, school, "ada.obi", headers={"X-Forwarded-For": "198.51.100.7"})
+        owner = login(client, school, "ada.obi", headers={"X-Forwarded-For": "203.0.113.20"})
+    finally:
+        get_settings().trusted_proxy_count = 0
+
+    assert attacker.status_code == 429
+    assert owner.status_code == 200
+
+
+def test_guessing_from_many_addresses_still_blocks_everyone(client: TestClient, teacher) -> None:
+    from app.core.config import get_settings
+
+    school, _ = teacher
+    settings = get_settings()
+    settings.trusted_proxy_count = 1
+    try:
+        for n in range(settings.login_max_failures_any_address):
+            login(client, school, "ada.obi", "wrong", headers={"X-Forwarded-For": f"192.0.2.{n}"})
+        blocked = login(client, school, "ada.obi", headers={"X-Forwarded-For": "203.0.113.99"})
+    finally:
+        settings.trusted_proxy_count = 0
+
+    assert blocked.status_code == 429
 
 
 # --- Session lifetime -------------------------------------------------------------------------
