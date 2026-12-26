@@ -15,7 +15,7 @@ npm run package:win   # the Windows installer in release/ (on Windows; on Linux 
 
 ## Aqvessa branding
 
-The desktop app uses the official Aqvessa Technologies lockup and app mark from the [Aqvessa brand resources](https://github.com/oghenenoghie/aqvessa/tree/main/resources/brand). The lockup is displayed in the app header on its supplied dark ground; the app icon is used by the Windows installer. Both assets are bundled locally so the lab app remains fully offline.
+The desktop app uses the official Aqvessa Technologies lockup from the [Aqvessa brand resources](https://github.com/oghenenoghie/aqvessa/tree/main/resources/brand). The lockup is displayed in the app header on its supplied dark ground and bundled locally, so it remains visible when the lab computer is offline. The source repository's current square app icon is 180px; Windows requires at least 256px, so the installer retains its default Electron icon rather than stretching or misusing the logo sheet.
 
 ## How it's built
 
