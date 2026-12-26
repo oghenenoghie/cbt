@@ -13,6 +13,10 @@ npm run package:win   # the Windows installer in release/ (on Windows; on Linux 
 
 `npm run dev` runs in a normal window. Set `LAB_KIOSK=1` to try the exam-room lock, and `LAB_DATA_DIR=<folder>` to keep a test computer's files apart from your own. To register it against a local API, use the address `http://localhost:8000`; plain http is refused for anything but this computer. CI (`.github/workflows/desktop.yml`) runs the typecheck and the tests; `.github/workflows/lab-app-release.yml` builds the installer on Windows for every change to the app.
 
+## Aqvessa branding
+
+The desktop app uses the official Aqvessa Technologies lockup and app mark from the [Aqvessa brand resources](https://github.com/oghenenoghie/aqvessa/tree/main/resources/brand). The lockup is displayed in the app header on its supplied dark ground; the app icon is used by the Windows installer. Both assets are bundled locally so the lab app remains fully offline.
+
 ## How it's built
 
 | Part | What it does |

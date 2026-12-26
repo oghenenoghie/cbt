@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: light;
-  --background: #f5f6f8;
-  --foreground: #172033;
-  --muted: #5b6478;
-  --subtle: #8a93a6;
-  --border: #e1e4ea;
+  --background: #f3f6f0;
+  --foreground: #101318;
+  --muted: #5f6870;
+  --subtle: #8d969d;
+  --border: #dfe5dc;
   --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --primary: #2457d6;
-  --primary-strong: #1c45ad;
-  --primary-soft: #eaf0ff;
+  --surface-muted: #f3f6f0;
+  --primary: #b7ff62;
+  --primary-strong: #9cde4d;
+  --primary-soft: #eff9df;
   --danger: #b42318;
   --danger-soft: #fef3f2;
   --success: #067647;
@@ -19,7 +19,7 @@
   --warning: #93370d;
   --warning-soft: #fffaeb;
   --radius: 10px;
-  --focus: 0 0 0 3px rgb(36 87 214 / 30%);
+  --focus: 0 0 0 3px rgb(183 255 98 / 55%);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -757,4 +757,45 @@ textarea:focus-visible,
 
 .with-unit .unit {
   color: var(--muted, #5b6478);
+}
+
+
+/* Aqvessa co-branding: the official lockup sits on its supplied dark ground. */
+.app-shell {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.brand-bar {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 24px;
+  background: #101318;
+  border-bottom: 1px solid #293039;
+}
+.brand-logo {
+  display: block;
+  width: 154px;
+  height: auto;
+  object-fit: contain;
+}
+.brand-product {
+  color: #f3f6f0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.app-content {
+  min-height: 0;
+  overflow: auto;
+}
+@media (max-width: 560px) {
+  .brand-bar { min-height: 58px; padding-inline: 14px; }
+  .brand-logo { width: 126px; }
+  .brand-product { font-size: 11px; letter-spacing: 0.05em; }
 }
