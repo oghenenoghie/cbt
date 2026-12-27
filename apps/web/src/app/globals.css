@@ -665,3 +665,107 @@ legend {
     color: #333;
   }
 }
+
+/* --- The score sheet (exams/results/ScoreSheet.tsx) ---------------------------------------- */
+
+/* Print only, and on its own: nothing else on the page prints with it. */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  body:has(> .print-sheet) {
+    background: #fff;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .print-sheet p {
+    margin: 0 0 2pt;
+  }
+
+  .print-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 12pt;
+    margin-bottom: 12pt;
+  }
+
+  .print-sheet-head img {
+    flex: none;
+    width: 52pt;
+    height: 52pt;
+    object-fit: contain;
+  }
+
+  .print-sheet-school {
+    font-size: 15pt;
+    font-weight: 700;
+  }
+
+  .print-sheet-title {
+    font-size: 12pt;
+    font-weight: 600;
+  }
+
+  .print-sheet .print-sheet-warning {
+    margin-bottom: 10pt;
+    padding: 6pt 8pt;
+    border: 1px solid #000;
+    font-weight: 600;
+  }
+
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* The headings repeat on every page, and a student is never split across two. */
+  .print-sheet thead {
+    display: table-header-group;
+  }
+
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+
+  .print-sheet th,
+  .print-sheet td {
+    padding: 2pt 6pt;
+    font-size: 10pt;
+    line-height: 1.3;
+    border: 1px solid #777;
+    text-align: left;
+  }
+
+  .print-sheet .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-sheet-foot {
+    break-inside: avoid;
+    margin-top: 10pt;
+  }
+
+  .print-sheet-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40pt;
+    margin-top: 44pt;
+  }
+
+  .print-sheet-signatures span {
+    padding-top: 4pt;
+    border-top: 1px solid #000;
+    font-size: 10pt;
+  }
+}

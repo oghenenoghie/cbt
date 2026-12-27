@@ -127,7 +127,13 @@ function ResultsView({ initial, lookup }: { initial: Exam; lookup: SchoolLookup 
                 </Link>
               </nav>
               {tab === "students" ? (
-                <StudentsTab exam={exam} results={r} />
+                <StudentsTab
+                  exam={exam}
+                  results={r}
+                  subject={lookup.subjectName(exam.subject_id)}
+                  term={lookup.termName(exam.term_id)}
+                  classNames={classes}
+                />
               ) : (
                 <QuestionsTab examId={exam.id} />
               )}

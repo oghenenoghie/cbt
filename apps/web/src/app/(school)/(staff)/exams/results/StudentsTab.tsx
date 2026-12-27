@@ -1,11 +1,13 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { downloadText, toCsv } from "@/lib/csv";
 import type { Exam, ExamResults, StudentResult } from "@/lib/types";
+
+import { ScoreSheet } from "./ScoreSheet";
 
 type Sort = "class" | "high" | "low";
 
@@ -20,7 +22,20 @@ function percent(value: number | null): string {
 }
 
 /** Every student the exam is set for, with the attempt that counts (their latest finished one). */
-export function StudentsTab({ exam, results }: { exam: Exam; results: ExamResults }) {
+export function StudentsTab({
+  exam,
+  results,
+  subject,
+  term,
+  classNames,
+}: {
+  exam: Exam;
+  results: ExamResults;
+  subject: string;
+  term: string;
+  /** The exam's classes, for the printed sheet when it covers them all. */
+  classNames: string;
+}) {
   const [arm, setArm] = useState("");
   const [sort, setSort] = useState<Sort>("class");
   const classes = [
@@ -90,6 +105,15 @@ export function StudentsTab({ exam, results }: { exam: Exam; results: ExamResult
           <Download size={16} aria-hidden="true" />
           Download CSV
         </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => window.print()}
+          disabled={shown.length === 0}
+        >
+          <Printer size={16} aria-hidden="true" />
+          Print score sheet
+        </button>
       </div>
       <div className="table-wrap">
         <table className="table">
@@ -152,6 +176,14 @@ export function StudentsTab({ exam, results }: { exam: Exam; results: ExamResult
         </table>
         {shown.length === 0 && <p className="empty">No students in this class.</p>}
       </div>
+      <ScoreSheet
+        exam={exam}
+        results={results}
+        students={shown}
+        subject={subject}
+        term={term}
+        classes={arm || classNames}
+      />
     </div>
   );
 }
