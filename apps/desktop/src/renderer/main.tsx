@@ -31,11 +31,22 @@ function App() {
     return () => window.clearInterval(timer);
   }, [status?.staff, refresh]);
 
-  if (error) return <ErrorText error={error} />;
-  if (!status) return null;
-  if (!status.registered) return <Setup status={status} onChanged={setStatus} />;
-  if (status.staff) return <Staff status={status} onLocked={setStatus} />;
-  return <Room status={status} onStaff={setStatus} />;
+  let screen: React.ReactNode = null;
+  if (error) screen = <ErrorText error={error} />;
+  else if (!status) screen = null;
+  else if (!status.registered) screen = <Setup status={status} onChanged={setStatus} />;
+  else if (status.staff) screen = <Staff status={status} onLocked={setStatus} />;
+  else screen = <Room status={status} onStaff={setStatus} />;
+
+  return (
+    <div className="app-shell">
+      <header className="brand-bar">
+        <img className="brand-logo" src="aqvessa-lockup-dark.png" alt="Aqvessa Technologies" />
+        <span className="brand-product">Intelligent CBT Lab</span>
+      </header>
+      <div className="app-content">{screen}</div>
+    </div>
+  );
 }
 
 const root = document.getElementById("root");

@@ -23,3 +23,4 @@ await build({
 });
 copyFileSync("src/renderer/index.html", "dist/renderer/index.html");
 copyFileSync("src/renderer/styles.css", "dist/renderer/styles.css");
+copyFileSync("src/renderer/aqvessa-lockup-dark.png", "dist/renderer/aqvessa-lockup-dark.png");

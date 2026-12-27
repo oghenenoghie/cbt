@@ -13,6 +13,10 @@ npm run package:win   # the Windows installer in release/ (on Windows; on Linux 
 
 `npm run dev` runs in a normal window. Set `LAB_KIOSK=1` to try the exam-room lock, and `LAB_DATA_DIR=<folder>` to keep a test computer's files apart from your own. To register it against a local API, use the address `http://localhost:8000`; plain http is refused for anything but this computer. CI (`.github/workflows/desktop.yml`) runs the typecheck and the tests; `.github/workflows/lab-app-release.yml` builds the installer on Windows for every change to the app.
 
+## Aqvessa branding
+
+The desktop app uses the official Aqvessa Technologies lockup from the [Aqvessa brand resources](https://github.com/oghenenoghie/aqvessa/tree/main/resources/brand). The lockup is displayed in the app header on its supplied dark ground and bundled locally, so it remains visible when the lab computer is offline. The source repository's current square app icon is 180px; Windows requires at least 256px, so the installer retains its default Electron icon rather than stretching or misusing the logo sheet.
+
 ## How it's built
 
 | Part | What it does |
@@ -56,3 +60,18 @@ A Playwright script that does this (with `_electron` and Xvfb) was used for stag
 The Windows installer is built on a clean Windows GitHub Actions runner by `.github/workflows/lab-app-release.yml`. For a build without publishing a release, open a pull request that changes a file under `apps/desktop/`; the workflow runs the test suite and packages the x64 NSIS installer as the `lab-app-installer` artifact. Download the artifact from that workflow run. The output is `Intelligent-CBT-Lab-Setup-0.1.0.exe` for this app version.
 
 For a public versioned release, update the app version in `package.json`, merge that change, and push the matching `lab-vX.Y.Z` tag. The tag workflow checks that the tag and package version match, then attaches the installer to a GitHub release. Until Windows code-signing secrets are configured, the installer is unsigned and Windows SmartScreen may show an unknown-publisher warning.
+
+## Windows installer acceptance checklist
+
+Use this checklist on a clean Windows 10/11 test computer before distributing an installer. A successful CI build verifies compilation, the automated core tests and installer packaging; it does not replace these device-level checks.
+
+- [ ] Install using a standard school-lab administrator account and confirm the app appears in Start and on the desktop.
+- [ ] Launch the app, register the lab computer, close it and reopen it; confirm registration persists.
+- [ ] Download an exam while online, disconnect the network, and confirm the assigned exam remains available.
+- [ ] Complete an attempt offline; restart the app and confirm the in-progress attempt resumes with saved answers intact.
+- [ ] Hand in the attempt and verify the result can be exported for USB transfer or synchronized when connectivity returns.
+- [ ] Reconnect to the school server and confirm the server accepts the result and applies its own marking rules.
+- [ ] Confirm an unfinished attempt prevents an application update, and confirm the lab data remains after an approved update.
+- [ ] Uninstall and reinstall only in a disposable test environment; verify the documented data-retention behavior before any production rollout.
+
+Record the Windows version, installer version, test outcome and any defects. Do not use real student records or live examination material during acceptance testing.
