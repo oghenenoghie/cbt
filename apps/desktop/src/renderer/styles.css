@@ -12,6 +12,9 @@
   --primary: #b7ff62;
   --primary-strong: #9cde4d;
   --primary-soft: #eff9df;
+  /* Lime is too light to read or to mark a state on white: text and outlines use these. */
+  --on-primary: #101318;
+  --primary-ink: #3f6212;
   --danger: #b42318;
   --danger-soft: #fef3f2;
   --success: #067647;
@@ -19,7 +22,7 @@
   --warning: #93370d;
   --warning-soft: #fffaeb;
   --radius: 10px;
-  --focus: 0 0 0 3px rgb(183 255 98 / 55%);
+  --focus: 0 0 0 3px rgb(63 98 18 / 55%);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -176,7 +179,7 @@ textarea:focus-visible,
 
 .btn-primary {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -296,8 +299,8 @@ textarea:focus-visible,
 
 .alert-info {
   background: var(--primary-soft);
-  border-color: #c7d7fe;
-  color: var(--primary-strong);
+  border-color: #cfe5ab;
+  color: var(--primary-ink);
 }
 
 .badge {
@@ -370,7 +373,7 @@ textarea:focus-visible,
 }
 
 .choice:hover {
-  border-color: var(--primary);
+  border-color: var(--primary-ink);
 }
 
 .choice span {
@@ -470,7 +473,7 @@ textarea:focus-visible,
 }
 
 .exam-choice:hover {
-  border-color: var(--primary);
+  border-color: var(--primary-ink);
   background: var(--primary-soft);
 }
 
@@ -613,14 +616,14 @@ textarea:focus-visible,
 }
 
 .option.chosen {
-  border-color: var(--primary);
+  border-color: var(--primary-ink);
   background: var(--primary-soft);
 }
 
 .option input {
   width: 20px;
   height: 20px;
-  accent-color: var(--primary);
+  accent-color: var(--primary-ink);
 }
 
 .letter {
@@ -667,12 +670,12 @@ textarea:focus-visible,
 
 .navigator ol button.answered {
   background: var(--primary-soft);
-  border-color: #c7d7fe;
-  color: var(--primary-strong);
+  border-color: #cfe5ab;
+  color: var(--primary-ink);
 }
 
 .navigator ol button.current {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--primary-ink);
   outline-offset: 1px;
 }
 
